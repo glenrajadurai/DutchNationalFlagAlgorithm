@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNF Algorithm - Class Presentation</title>
+    <style>
+        :root {
+            --red: #AE1C28;
+            --white: #FFFFFF;
+            --blue: #21468B;
+            --accent: #4da6ff;
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 95%;
+            max-width: 1000px;
+            height: 85vh;
+            max-height: 700px;
+            background: var(--card);
+            position: relative;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .slide {
+            display: none;
+            flex-grow: 1;
+            animation: slideIn 0.3s ease-out;
+            text-align: center;
+        }
+
+        .slide.active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { color: var(--red); font-size: clamp(1.8rem, 5vw, 3rem); margin: 0 0 10px 0; }
+        h2 { color: var(--accent); border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 24px; }
+        
+        .flag-graphic {
+            width: 160px;
+            margin: 30px auto;
+            border: 4px solid #fff;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .stripe { height: 40px; width: 100%; }
+        .s-red { background: var(--red); }
+        .s-white { background: var(--white); }
+        .s-blue { background: var(--blue); }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .rule-card {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 12px;
+            border-top: 4px solid var(--accent);
+            text-align: left;
+        }
+        .rule-card h3 { margin-top: 0; color: #fff; }
+
+        /* Simulation Styles */
+        .sim-box {
+            background: #000;
+            padding: 40px 20px;
+            border-radius: 12px;
+            width: 100%;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .sim-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            min-height: 100px;
+            align-items: center;
+        }
+
+        .node {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: white;
+            position: relative;
+        }
+
+        .val-0 { background: var(--red); box-shadow: 0 0 15px rgba(174, 28, 40, 0.4); }
+        .val-1 { background: #eee; color: #111; box-shadow: 0 0 15px rgba(255, 255, 255, 0.2); }
+        .val-2 { background: var(--blue); box-shadow: 0 0 15px rgba(33, 70, 139, 0.4); }
+        
+        .pointer-container {
+            position: absolute;
+            top: -45px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.4s ease;
+        }
+
+        .ptr {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+        .ptr-low { background: #ffca28; color: #000; }
+        .ptr-mid { background: #66bb6a; color: #000; }
+        .ptr-high { background: #f44336; color: #fff; }
+
+        .controls {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .btn-group { display: flex; gap: 10px; }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+        button:active:not(:disabled) { transform: translateY(0); }
+        button:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-secondary { background: #444; }
+
+        code { background: #000; padding: 2px 6px; border-radius: 4px; color: #4ade80; font-family: monospace; }
+        
+        ul { text-align: left; line-height: 1.6; }
+        li { margin-bottom: 10px; }
+
+        #sim-status {
+            min-height: 24px;
+            color: var(--accent);
+            font-weight: 500;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        <!-- Slide 1: Intro -->
+        <section class="slide active">
+            <h1>Dutch National Flag Algorithm</h1>
+            <p>The 3-Way Partitioning Strategy</p>
+            <div class="flag-graphic">
+                <div class="stripe s-red"></div>
+                <div class="stripe s-white"></div>
+                <div class="stripe s-blue"></div>
+            </div>
+            <p style="margin-top: 20px;">By Edsger W. Dijkstra (1976)</p>
+            <div style="margin-top: auto; color: #666; font-size: 0.9rem;">
+                Use <strong>Next</strong> or <strong>Arrow Keys</strong> to navigate
+            </div>
+        </section>
+
+        <!-- Slide 2: Problem -->
+        <section class="slide">
+            <h2>The Problem</h2>
+            <div style="max-width: 650px;">
+                <p>Given an array of <strong>N</strong> objects colored Red, White, or Blue, sort them in-place so that objects of the same color are adjacent.</p>
+                <div class="rule-card" style="margin-top: 20px; background: #1a1a1a;">
+                    <p>🎯 <strong>Input:</strong> <code>[2, 0, 1, 2, 1, 0]</code></p>
+                    <p>✅ <strong>Output:</strong> <code>[0, 0, 1, 1, 2, 2]</code></p>
+                    <p>⏱️ <strong>Constraints:</strong> Single pass, O(1) extra space.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Pointers -->
+        <section class="slide">
+            <h2>The Three Pointers</h2>
+            <div class="rules-grid">
+                <div class="rule-card">
+                    <h3>Low</h3>
+                    <p>Elements before <code>low</code> are <strong>0s</strong> (Red).</p>
+                </div>
+                <div class="rule-card">
+                    <h3>Mid</h3>
+                    <p>The current element being examined (The Explorer).</p>
+                </div>
+                <div class="rule-card">
+                    <h3>High</h3>
+                    <p>Elements after <code>high</code> are <strong>2s</strong> (Blue).</p>
+                </div>
+            </div>
+            <p style="margin-top: 25px;">Everything between <strong>Mid</strong> and <strong>High</strong> is currently unsorted.</p>
+        </section>
+
+        <!-- Slide 4: Logic -->
+        <section class="slide">
+            <h2>Step-by-Step Rules</h2>
+            <ul style="max-width: 700px;">
+                <li>If <code>arr[mid] == 0</code>: Swap <code>arr[low]</code> and <code>arr[mid]</code>. Increment <code>low</code> and <code>mid</code>.</li>
+                <li>If <code>arr[mid] == 1</code>: Just increment <code>mid</code>.</li>
+                <li>If <code>arr[mid] == 2</code>: Swap <code>arr[mid]</code> and <code>arr[high]</code>. Decrement <code>high</code>. 
+                    <br><small style="color: #aaa;">*Don't move mid! We need to check the swapped value.</small></li>
+            </ul>
+        </section>
+
+        <!-- Slide 5: Simulation -->
+        <section class="slide">
+            <h2>Interactive Simulation</h2>
+            <div class="sim-box">
+                <div class="sim-container" id="array-display"></div>
+            </div>
+            <div id="sim-status">Press Step to begin sorting...</div>
+            <div class="btn-group" style="margin-top: 20px;">
+                <button onclick="stepSim()" id="stepBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Step Forward
+                </button>
+                <button class="btn-secondary" onclick="resetSim()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    Reset
+                </button>
+            </div>
+        </section>
+
+        <!-- Slide 6: Conclusion -->
+        <section class="slide">
+            <h2>Complexity & Benefits</h2>
+            <div class="rules-grid">
+                <div class="rule-card">
+                    <h3>Time: O(N)</h3>
+                    <p>We visit each element exactly once in a single linear pass.</p>
+                </div>
+                <div class="rule-card">
+                    <h3>Space: O(1)</h3>
+                    <p>No extra arrays. We only use three integer pointers.</p>
+                </div>
+            </div>
+            <div style="margin-top: 30px; text-align: left; width: 100%;">
+                <p>💡 Used in Quicksort (3-way partition) to handle arrays with many duplicate elements efficiently.</p>
+            </div>
+        </section>
+
+        <div class="controls">
+            <button id="prevBtn" class="btn-secondary">← Previous</button>
+            <span id="progress" style="font-weight: bold; color: #888;">1 / 6</span>
+            <button id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        // SLIDE NAVIGATION
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressDisp = document.getElementById('progress');
+
+        function updateSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            progressDisp.innerText = `${currentSlide + 1} / ${slides.length}`;
+            
+            // Reset simulation if entering its slide
+            if(currentSlide === 4) resetSim();
+        }
+
+        document.getElementById('nextBtn').onclick = () => updateSlide(currentSlide + 1);
+        document.getElementById('prevBtn').onclick = () => updateSlide(currentSlide - 1);
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === "ArrowRight" || e.key === " ") updateSlide(currentSlide + 1);
+            if(e.key === "ArrowLeft") updateSlide(currentSlide - 1);
+        });
+
+        // ALGORITHM SIMULATION
+        let array = [2, 0, 1, 2, 1, 0];
+        let low = 0, mid = 0, high = 5;
+        let isComplete = false;
+
+        function renderArray() {
+            const container = document.getElementById('array-display');
+            container.innerHTML = '';
+            
+            array.forEach((val, i) => {
+                const node = document.createElement('div');
+                node.className = `node val-${val}`;
+                node.innerText = val;
+                
+                // Pointers
+                const ptrContainer = document.createElement('div');
+                ptrContainer.className = 'pointer-container';
+                
+                if(i === low) {
+                    const l = document.createElement('span');
+                    l.className = 'ptr ptr-low';
+                    l.innerText = 'Low';
+                    ptrContainer.appendChild(l);
+                }
+                if(i === mid) {
+                    const m = document.createElement('span');
+                    m.className = 'ptr ptr-mid';
+                    m.innerText = 'Mid';
+                    ptrContainer.appendChild(m);
+                }
+                if(i === high) {
+                    const h = document.createElement('span');
+                    h.className = 'ptr ptr-high';
+                    h.innerText = 'High';
+                    ptrContainer.appendChild(h);
+                }
+                
+                node.appendChild(ptrContainer);
+                container.appendChild(node);
+            });
+        }
+
+        function stepSim() {
+            if (mid > high) {
+                document.getElementById('sim-status').innerText = "✅ Sorting Complete!";
+                document.getElementById('stepBtn').disabled = true;
+                return;
+            }
+
+            const statusEl = document.getElementById('sim-status');
+            const currentVal = array[mid];
+
+            if (currentVal === 0) {
+                statusEl.innerText = `Found 0. Swap Mid with Low, increment both.`;
+                [array[low], array[mid]] = [array[mid], array[low]];
+                low++;
+                mid++;
+            } else if (currentVal === 1) {
+                statusEl.innerText = `Found 1. Correct position, just increment Mid.`;
+                mid++;
+            } else {
+                statusEl.innerText = `Found 2. Swap Mid with High, decrement High.`;
+                [array[mid], array[high]] = [array[high], array[mid]];
+                high--;
+            }
+            
+            renderArray();
+        }
+
+        function resetSim() {
+            array = [2, 0, 1, 2, 1, 0];
+            low = 0; mid = 0; high = 5;
+            document.getElementById('stepBtn').disabled = false;
+            document.getElementById('sim-status').innerText = "Array reset. Ready to start.";
+            renderArray();
+        }
+
+        // Initialize simulation on load
+        renderArray();
+    </script>
+</body>
+</html>
+
+
